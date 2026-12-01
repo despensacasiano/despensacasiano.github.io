@@ -3,9 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Casiano · Despensa natural y café · Pedidos</title>
-<meta name="description" content="Hacé tu pedido a Casiano, despensa natural y café en Italia 2076, Rosario. Envíos en el barrio.">
+<title>Casiano · Despensa natural en Rosario · Pedidos</title>
+<meta name="description" content="Hacé tu pedido a Casiano, despensa natural en Italia 2076, Rosario. Abrimos de lunes a viernes de 9 a 13 y de 16 a 20, y los sábados de 10 a 13. Envíos a domicilio desde $2500 o retiro gratis en el local.">
 <meta name="theme-color" content="#2f5d46">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "GroceryStore",
+  "name": "Casiano",
+  "description": "Despensa natural",
+  "url": "https://casiano.com.ar",
+  "telephone": "+54 9 341 670-2107",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Italia 2076",
+    "addressLocality": "Rosario",
+    "addressRegion": "Santa Fe",
+    "addressCountry": "AR"
+  },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "13:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "16:00", "closes": "20:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "13:00" }
+  ]
+}
+</script>
 <style>
   :root {
     --verde: #2f5d46; --verde-2: #3f7a5c; --crema: #f7f3ec; --tinta: #1d1d1b; --gris: #6b6b66;
@@ -29,7 +51,11 @@
   .chip { flex: none; border: 1px solid var(--borde); background: #fff; border-radius: 20px; padding: 8px 14px; font-size: 14px; color: var(--tinta); white-space: nowrap; }
   .chip.activo { background: var(--verde); border-color: var(--verde); color: #fff; }
   main { max-width: 900px; margin: 0 auto; padding: 8px 16px 20px; }
-  .aviso { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: var(--gris); margin: 10px 0 4px; display: flex; gap: 8px; align-items: center; }
+  .aviso { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: var(--gris); margin: 10px 0 4px; line-height: 1.45; }
+  .aviso div + div { margin-top: 4px; }
+  .aviso b { color: var(--tinta); }
+  .etq-kg { align-self: flex-start; margin-top: 6px; background: #fdf1e4; color: #9a5512; border-radius: 8px; font-size: 12px; font-weight: 700; padding: 3px 8px; }
+  .aviso-kg { background: #fdf1e4; border: 1px solid #f0c897; color: #7a430c; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin: 10px 0; }
   h2.seccion { font-size: 19px; margin: 22px 0 10px; }
   .grilla { display: grid; grid-template-columns: 1fr; gap: 10px; }
   @media (min-width: 680px) { .grilla { grid-template-columns: 1fr 1fr; } }
@@ -72,7 +98,7 @@
   .item .t small { color: var(--gris); }
   .item .stepper button { width: 34px; height: 34px; font-size: 18px; }
   .item .stepper span { min-width: 52px; font-size: 14px; }
-  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .opciones { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0; }
   .opcion { border: 2px solid var(--borde); background: #fff; border-radius: 12px; padding: 12px; text-align: left; color: var(--tinta); }
   .opcion b { display: block; } .opcion small { color: var(--gris); }
   .opcion.activo { border-color: var(--verde); background: #eef5f0; }
@@ -91,12 +117,12 @@
 <body>
 <header class="cab">
   <div class="cab-fila">
-    <div class="marca">Casiano<small>Despensa natural y café · Italia 2076, Rosario</small></div>
+    <div class="marca">Casiano<small>Despensa natural · Italia 2076, Rosario</small></div>
     <button class="btn-info" id="btnInfo">Contacto</button>
   </div>
   <div class="buscador">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b6b66" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Buscá almendras, granola, café…" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Buscá almendras, granola, yerba…" autocomplete="off" enterkeyhint="search">
   </div>
 </header>
 <nav class="chips"><div class="chips-in" id="chips"></div></nav>
@@ -110,7 +136,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = '567cf3bc';
+const VERSION_DISENO = 'd7251a0b';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -133,7 +159,11 @@ function cargarCatalogo(listo) {
 cargarCatalogo(function () {
   const C = window.CATALOGO || { productos: [], negocio: {} };
   if (revisarDiseno(C)) return; // hay una versión nueva de la página: se recarga y arranca de cero
-  const N = Object.assign({ nombre: 'Casiano', whatsapp: '', envio: 0, direccion: '', horarios: '', ciudad: 'Rosario' }, C.negocio || {});
+  const N = Object.assign({ nombre: 'Casiano', whatsapp: '', envio: 0, zonas: null, direccion: '', horarios: '', ciudad: 'Rosario' }, C.negocio || {});
+  // Zonas de envío (cada una con su nombre, sus límites y su precio). Un catálogo viejo trae solo "envio": una zona única.
+  const ZONAS = (Array.isArray(N.zonas) ? N.zonas : Number(N.envio) > 0 ? [{ nombre: 'Envío', descripcion: 'En el barrio', precio: Number(N.envio) }] : [])
+    .filter((z) => z && String(z.nombre || '').trim()).map((z) => ({ nombre: String(z.nombre).trim(), descripcion: String(z.descripcion || '').trim(), precio: Math.max(0, Number(z.precio) || 0) }));
+  const minus = (s) => s.charAt(0).toLowerCase() + s.slice(1); // "Entre 27 de Febrero…" en medio de una frase
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pesos = (n) => '$ ' + Math.round(n).toLocaleString('es-AR');
@@ -161,8 +191,12 @@ cargarCatalogo(function () {
   // se acomodan al paso actual, para abajo y sin pasar el stock.
   const acomodar = (p, c) => { const s = p.unidad === 'kg' ? (p.paso || 0.25) : 1; return Math.min(Math.max(s, Math.round(Math.floor(c / s + 1e-9) * s * 100) / 100), tope(p)); };
   Object.keys(carrito).forEach((id) => { const p = porId[id]; if (!p || !p.hayStock) delete carrito[id]; else carrito[id] = acomodar(p, Number(carrito[id]) || 0); });
-  let datos = { modo: N.envio > 0 ? 'envio' : 'retiro', nombre: '', direccion: '', pago: 'Efectivo', notas: '' };
+  let datos = { modo: ZONAS.length ? 'zona1' : 'retiro', nombre: '', direccion: '', pago: 'Efectivo', notas: '' };
   try { Object.assign(datos, JSON.parse(localStorage.getItem('casiano-datos') || '{}')); } catch (e) { /* nada */ }
+  // Modo de entrega: "zona1", "zona2"… o "retiro". Un pedido guardado con el envío único de antes ("envio") pasa a la zona 1.
+  if (datos.modo === 'envio') datos.modo = 'zona1';
+  const zonaDe = (modo) => { const m = /^zona(\d+)$/.exec(modo || ''); return m ? ZONAS[Number(m[1]) - 1] || null : null; };
+  if (datos.modo !== 'retiro' && !zonaDe(datos.modo)) datos.modo = ZONAS.length ? 'zona1' : 'retiro';
   const guardar = () => { try { localStorage.setItem('casiano-carrito', JSON.stringify(carrito)); localStorage.setItem('casiano-datos', JSON.stringify(datos)); } catch (e) { /* sin almacenamiento */ } };
 
   const esKg = (p) => p.unidad === 'kg';
@@ -189,6 +223,7 @@ cargarCatalogo(function () {
       <div class="txt"><div class="nom">${esc(p.nombre)}</div>
         ${p.descripcion ? `<div class="desc">${esc(p.descripcion)}</div>` : ''}
         ${p.hayStock ? '' : '<div class="etq-sin">Sin stock por ahora</div>'}
+        ${p.hayStock && esKg(p) ? '<div class="etq-kg">⚖️ Por kilo, elegí el peso</div>' : ''}
         <div class="precio">${precioTxt(p)}</div></div>
       <div class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : emoji(p)}
         ${c ? `<span class="cant-badge">${fmtCant(p, c)}</span>` : ''}<span class="mas">+</span></div>
@@ -235,6 +270,7 @@ cargarCatalogo(function () {
           ${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}
           <p><b style="color:var(--tinta);font-size:18px">${precioTxt(p)}</b></p>
           ${esKg(p) ? `<p>Se vende suelto: elegí la cantidad de a ${Math.round(paso(p) * 1000)} g.${p.desc ? ` <b style="color:var(--verde)">${conDesc(p, c) ? `✓ ${descTxt(p)} aplicado por llevar ${desdeTxt(p)} o más.` : `${descTxt(p).replace(/^(\d+) %/, '$1%')} comprando ${desdeTxt(p)} o más.`}</b>` : ''}</p>` : ''}
+          ${esKg(p) ? '<div class="aviso-kg">⚖️ Este producto se vende por peso: elegí cuántos gramos querés con los botones − y +.</div>' : ''}
           <div class="stepper"><button data-d="-1" aria-label="Menos">−</button><span>${fmtCant(p, c)}</span><button data-d="1" aria-label="Más">+</button></div>
           ${aviso ? `<div class="error">${esc(aviso)}</div>` : ''}
           <button class="agregar" data-ok><span>${carrito[id] ? 'Actualizar pedido' : 'Agregar al pedido'}</span><span>${pesos(importe(p, c))}</span></button>
@@ -254,7 +290,8 @@ cargarCatalogo(function () {
   }
 
   function verPedido(error = '') {
-    const envio = datos.modo === 'envio' ? Number(N.envio) || 0 : 0;
+    const zona = zonaDe(datos.modo), esEnvio = !!zona;
+    const envio = zona ? zona.precio : 0;
     const sub = subtotal();
     abrir(`<div class="hoja-cab"><h3>Tu pedido</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       <div class="cuerpo">
@@ -262,16 +299,16 @@ cargarCatalogo(function () {
           <div class="t"><b>${esc(p.nombre)}</b><small>${pesos(importe(p, c))}${conDesc(p, c) ? ` · ${descTxt(p)}` : ''}</small></div>
           <div class="stepper"><button data-d="-1">−</button><span>${fmtCant(p, c)}</span><button data-d="1">+</button></div></div>`; }).join('')}
         <div class="opciones">
-          ${N.envio > 0 ? `<button class="opcion${datos.modo === 'envio' ? ' activo' : ''}" data-modo="envio"><b>Envío</b><small>${pesos(N.envio)} · en el barrio</small></button>` : ''}
-          <button class="opcion${datos.modo === 'retiro' ? ' activo' : ''}" data-modo="retiro"><b>Retiro</b><small>En ${esc(N.direccion || 'el local')} · gratis</small></button>
+          ${ZONAS.map((z, i) => `<button class="opcion${datos.modo === 'zona' + (i + 1) ? ' activo' : ''}" data-modo="zona${i + 1}"><b>Envío ${esc(z.nombre)} (${pesos(z.precio)})</b>${z.descripcion ? `<small>${esc(z.descripcion)}</small>` : ''}</button>`).join('')}
+          <button class="opcion${datos.modo === 'retiro' ? ' activo' : ''}" data-modo="retiro"><b>Retiro en ${esc(N.direccion || 'el local')} (gratis)</b>${N.horarios ? `<small>${esc(N.horarios)}</small>` : ''}</button>
         </div>
         <label class="campo">Tu nombre<input id="fNombre" value="${esc(datos.nombre)}" autocomplete="name"></label>
-        ${datos.modo === 'envio' ? `<label class="campo">Dirección de entrega (calle, número, piso)<input id="fDir" value="${esc(datos.direccion)}" autocomplete="street-address"></label>` : ''}
+        ${esEnvio ? `<label class="campo">Dirección de entrega (calle, número, piso)<input id="fDir" value="${esc(datos.direccion)}" autocomplete="street-address"></label>` : ''}
         <label class="campo">Forma de pago<select id="fPago">${['Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta (débito/crédito)'].map((o) => `<option${o === datos.pago ? ' selected' : ''}>${o}</option>`).join('')}</select></label>
         <label class="campo">Aclaraciones (opcional)<textarea id="fNotas" rows="2">${esc(datos.notas)}</textarea></label>
         <div class="totales">
           <div><span>Productos</span><span>${pesos(sub)}</span></div>
-          ${datos.modo === 'envio' ? `<div><span>Envío</span><span>${pesos(envio)}</span></div>` : ''}
+          ${esEnvio ? `<div><span>Envío ${esc(zona.nombre)}</span><span>${pesos(envio)}</span></div>` : ''}
           <div class="g"><span>Total</span><span>${pesos(sub + envio)}</span></div>
         </div>
         ${error ? `<div class="error">${esc(error)}</div>` : ''}
@@ -300,14 +337,14 @@ cargarCatalogo(function () {
     $('#enviar', capa).addEventListener('click', () => {
       leer();
       if (!datos.nombre.trim()) return verPedido('Poné tu nombre así sabemos de quién es el pedido.');
-      if (datos.modo === 'envio' && !datos.direccion.trim()) return verPedido('Poné la dirección de entrega.');
+      if (esEnvio && !datos.direccion.trim()) return verPedido('Poné la dirección de entrega.');
       const lineas = Object.entries(carrito).map(([id, c]) => { const p = porId[id]; return `• ${fmtCant(p, c)}${esKg(p) ? '' : ' x'} ${p.nombre} — ${pesos(importe(p, c))}${conDesc(p, c) ? ` (${descTxt(p)})` : ''}`; });
       const txt = [`Hola Casiano! Quiero hacer este pedido:`, '', ...lineas, '',
         `Productos: ${pesos(sub)}`,
-        datos.modo === 'envio' ? `Envío: ${pesos(envio)}` : 'Retiro en el local',
+        esEnvio ? `Envío ${zona.nombre}${zona.descripcion ? ` (${minus(zona.descripcion)})` : ''}: ${pesos(envio)}` : `Retiro en el local (${N.direccion || 'a coordinar'}): gratis`,
         `*Total: ${pesos(sub + envio)}*`, '',
         `Nombre: ${datos.nombre.trim()}`,
-        datos.modo === 'envio' ? `Dirección: ${datos.direccion.trim()}` : null,
+        esEnvio ? `Dirección: ${datos.direccion.trim()}` : null,
         `Pago: ${datos.pago}`,
         datos.notas.trim() ? `Aclaraciones: ${datos.notas.trim()}` : null].filter((l) => l !== null).join('\n');
       window.open(`https://wa.me/${N.whatsapp}?text=${encodeURIComponent(txt)}`, '_blank');
@@ -321,7 +358,7 @@ cargarCatalogo(function () {
         <p><b style="color:var(--tinta)">Dirección</b><br>${esc(N.direccion)}, ${esc(N.ciudad)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${N.direccion}, ${N.ciudad}, Santa Fe`)}" target="_blank" rel="noopener">Ver en el mapa</a></p>
         <p><b style="color:var(--tinta)">WhatsApp</b><br><a href="https://wa.me/${N.whatsapp}" target="_blank" rel="noopener">Escribinos</a></p>
         <p><b style="color:var(--tinta)">Horarios</b><br>${esc(N.horarios || 'A confirmar')}</p>
-        ${N.envio > 0 ? `<p><b style="color:var(--tinta)">Envíos</b><br>En el barrio, ${pesos(N.envio)}.</p>` : ''}
+        <p><b style="color:var(--tinta)">Envíos y retiro</b><br>${ZONAS.map((z) => `🛵 Envío ${esc(z.nombre)}: ${pesos(z.precio)}${z.descripcion ? `, ${esc(minus(z.descripcion))}` : ''}<br>`).join('')}🏪 Retiro gratis en ${esc(N.direccion || 'el local')}</p>
       </div>`);
   }
 
@@ -333,7 +370,11 @@ cargarCatalogo(function () {
   $('#verPedido').addEventListener('click', () => verPedido());
   $('#btnInfo').addEventListener('click', verContacto);
 
-  $('#aviso').innerHTML = `${N.envio > 0 ? `🛵 Envíos en el barrio ${pesos(N.envio)} · ` : ''}🏪 Retiro gratis en ${esc(N.direccion)}`;
+  $('#aviso').innerHTML = [
+    ...ZONAS.map((z) => `🛵 <b>Envío ${esc(z.nombre)}: ${pesos(z.precio)}</b>${z.descripcion ? `, ${esc(minus(z.descripcion))}` : ''}`),
+    `🏪 <b>Retiro gratis</b> en ${esc(N.direccion || 'el local')}`,
+    N.horarios ? `🕘 <b>Horarios:</b> ${esc(N.horarios)}` : ''
+  ].filter(Boolean).map((l) => `<div>${l}</div>`).join('');
   if (C.actualizado) $('#pie').textContent = `Precios actualizados el ${C.actualizado}. Pueden variar; te confirmamos el total por WhatsApp.`;
   if (!prods.length) $('#lista').innerHTML = '<p class="vacio">Estamos cargando los productos. Volvé en un rato o escribinos por WhatsApp.</p>';
   refrescar();
