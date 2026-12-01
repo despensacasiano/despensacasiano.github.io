@@ -136,7 +136,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = 'd7251a0b';
+const VERSION_DISENO = '02f4f4be';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -223,7 +223,7 @@ cargarCatalogo(function () {
       <div class="txt"><div class="nom">${esc(p.nombre)}</div>
         ${p.descripcion ? `<div class="desc">${esc(p.descripcion)}</div>` : ''}
         ${p.hayStock ? '' : '<div class="etq-sin">Sin stock por ahora</div>'}
-        ${p.hayStock && esKg(p) ? '<div class="etq-kg">⚖️ Por kilo, elegí el peso</div>' : ''}
+        ${p.hayStock && esKg(p) ? '<div class="etq-kg">⚖️ Por kilo, elegí el peso al agregar el producto</div>' : ''}
         <div class="precio">${precioTxt(p)}</div></div>
       <div class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : emoji(p)}
         ${c ? `<span class="cant-badge">${fmtCant(p, c)}</span>` : ''}<span class="mas">+</span></div>
