@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Casiano · Despensa natural en Rosario · Pedidos</title>
-<meta name="description" content="Hacé tu pedido a Casiano, despensa natural en Italia 2076, Rosario. Abrimos de lunes a viernes de 9 a 13 y de 16 a 20, y los sábados de 10 a 13. Envíos a domicilio desde $2500 o retiro gratis en el local.">
+<meta name="description" content="Hacé tu pedido a Casiano, despensa natural en Italia 2076, Rosario. Abrimos de lunes a viernes de 9 a 13 y de 16 a 20, y los sábados de 10 a 13. Envíos a domicilio miércoles y jueves de 16 a 19, desde $2500, o retiro gratis en el local.">
 <meta name="theme-color" content="#2f5d46">
 <script type="application/ld+json">
 {
@@ -53,6 +53,12 @@
   main { max-width: 900px; margin: 0 auto; padding: 8px 16px 20px; }
   .aviso { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: var(--gris); margin: 10px 0 4px; line-height: 1.45; }
   .aviso div + div { margin-top: 4px; }
+  [hidden] { display: none !important; }
+  .nota-rep { display: block; margin-top: 6px; font-size: 12px; color: var(--gris); }
+  div.campo { font-size: 13px; color: var(--gris); margin-top: 10px; }
+  .elegir { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .opcion small.rep { display: block; margin-top: 4px; color: var(--verde); font-weight: 600; }
+  label.campo.aclaraciones { margin-top: 14px; color: var(--tinta); font-size: 14px; }
   .aviso b { color: var(--tinta); }
   .etq-kg { align-self: flex-start; margin-top: 6px; background: #fdf1e4; color: #9a5512; border-radius: 8px; font-size: 12px; font-weight: 700; padding: 3px 8px; }
   .aviso-kg { background: #fdf1e4; border: 1px solid #f0c897; color: #7a430c; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin: 10px 0; }
@@ -136,7 +142,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = '02f4f4be';
+const VERSION_DISENO = 'dd8d8a3f';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -168,6 +174,47 @@ cargarCatalogo(function () {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pesos = (n) => '$ ' + Math.round(n).toLocaleString('es-AR');
   const sinAcento = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // Reparto de los envíos: días de la semana y rangos de una hora (se cargan en Configuración del programa).
+  const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+  const NOMBRE_DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const REPARTO = Object.assign({ dias: ['Miércoles', 'Jueves'], rangos: ['16 a 17', '17 a 18', '18 a 19'] }, N.reparto || {});
+  const numDia = (d) => { const k = sinAcento(d).trim(); const i = DIAS_SEM.indexOf(k); return i >= 0 ? i : DIAS_SEM.indexOf(k.replace(/s$/, '')); }; // "sábados" = "sábado"
+  const diasRep = [...new Set((REPARTO.dias || []).map(numDia).filter((i) => i >= 0))];
+  const rangosRep = (REPARTO.rangos || []).map((r) => String(r).trim()).filter(Boolean);
+  const hayReparto = diasRep.length > 0 && rangosRep.length > 0;
+  // Ventana completa de reparto: del comienzo del primer rango al final del último ("16 a 19").
+  const numsRangos = rangosRep.map((r) => (r.match(/\d+(?:[:.]\d+)?/g) || []));
+  const ventana = numsRangos.length && numsRangos[0].length && numsRangos[numsRangos.length - 1].length > 1
+    ? `de ${numsRangos[0][0]} a ${numsRangos[numsRangos.length - 1][1]}` : rangosRep.join(', ');
+  const diasLargo = (lista) => lista.length > 1 ? `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}` : lista.join('');
+  const repartoTxt = hayReparto ? `${diasLargo(diasRep.map((i) => NOMBRE_DIA[i].toLowerCase()))} ${ventana}` : '';
+  // Anticipación: cada rango se ofrece solo si faltan al menos N horas (24 por defecto) para su COMIENZO, en hora de
+  // Argentina (UTC-3) aunque el celular tenga otra zona. Ej.: Jueves 3/12 de 17 a 18 se puede pedir hasta el miércoles 2/12 a las 17.
+  // Un día aparece si le queda al menos un rango; si no, se ofrece el mismo día de la semana siguiente.
+  const anticipacion = Math.max(0, Number(REPARTO.anticipacion ?? 24) || 0);
+  const ARG_MS = 3 * 3600000; // Argentina = UTC-3, sin horario de verano
+  const inicioRango = rangosRep.map((r, i) => { const n = numsRangos[i][0]; if (!n) return null; const [h, m] = n.split(/[:.]/).map(Number); return { h: h || 0, m: m || 0 }; });
+  const fechasRep = () => {
+    const ahora = Date.now(), hoy = new Date(ahora - ARG_MS), r = []; // "hoy" con la fecha de Argentina en los campos UTC
+    for (let k = 0; k < 15 && r.length < diasRep.length; k++) {
+      const d = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate() + k));
+      const dia = d.getUTCDay();
+      if (!diasRep.includes(dia) || r.some((x) => x.dia === dia)) continue;
+      const rangos = rangosRep.filter((_, i) => { const s = inicioRango[i]; if (!s) return true;
+        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), s.h, s.m) + ARG_MS - ahora >= anticipacion * 3600000; });
+      if (!rangos.length) continue;
+      const iso = d.toISOString().slice(0, 10);
+      r.push({ iso, dia, rangos, txt: `${NOMBRE_DIA[dia]} ${d.getUTCDate()}/${d.getUTCMonth() + 1}` });
+    }
+    return r;
+  };
+  // Deja la elección guardada solo si sigue valiendo (fecha ofrecida y rango disponible para esa fecha).
+  const validarEntrega = (FECHAS) => {
+    const f = FECHAS.find((x) => x.iso === datos.entregaFecha);
+    if (!f) datos.entregaFecha = '';
+    if (!rangosRep.includes(datos.entregaRango) || (f && !f.rangos.includes(datos.entregaRango))) datos.entregaRango = '';
+    return f || null;
+  };
   const EMOJI = [['aceituna', '🫒'], ['aceite', '🫒'], ['cafe', '☕'], ['te ', '🍵'], ['te', '🍵'], ['yerba', '🧉'], ['fruto', '🥜'], ['mani', '🥜'], ['almendra', '🥜'], ['nuez', '🌰'], ['semilla', '🌻'], ['granola', '🥣'], ['cereal', '🥣'], ['avena', '🥣'], ['barrita', '🍫'], ['chocolate', '🍫'], ['galleta', '🍪'], ['galletita', '🍪'], ['snack', '🍿'], ['yogur', '🥛'], ['leche', '🥛'], ['queso', '🧀'], ['harina', '🌾'], ['premezcla', '🌾'], ['levadura', '🌾'], ['arroz', '🍚'], ['legumbre', '🫘'], ['lenteja', '🫘'], ['fideo', '🍝'], ['pasta', '🍝'], ['aceite', '🫒'], ['mermelada', '🍯'], ['miel', '🍯'], ['salsa', '🥫'], ['especia', '🌿']];
   const emoji = (p) => {
     for (const txt of [p.categoria, p.nombre]) { // primero la categoría, después el nombre
@@ -197,6 +244,8 @@ cargarCatalogo(function () {
   if (datos.modo === 'envio') datos.modo = 'zona1';
   const zonaDe = (modo) => { const m = /^zona(\d+)$/.exec(modo || ''); return m ? ZONAS[Number(m[1]) - 1] || null : null; };
   if (datos.modo !== 'retiro' && !zonaDe(datos.modo)) datos.modo = ZONAS.length ? 'zona1' : 'retiro';
+  // Día y rango de entrega guardados: si la fecha ya pasó (o ya no se reparte ese día) o el rango cambió, se vuelven a elegir.
+  validarEntrega(fechasRep());
   const guardar = () => { try { localStorage.setItem('casiano-carrito', JSON.stringify(carrito)); localStorage.setItem('casiano-datos', JSON.stringify(datos)); } catch (e) { /* sin almacenamiento */ } };
 
   const esKg = (p) => p.unidad === 'kg';
@@ -232,6 +281,7 @@ cargarCatalogo(function () {
 
   function pintarLista() {
     const t = sinAcento(q.trim());
+    $('#aviso').hidden = !!t || cat !== 'Todo'; // la info de envíos y horarios solo en el inicio
     let lista = prods.filter((p) => (cat === 'Todo' || p.cat === cat) && (!t || t.split(/\s+/).every((w) => p._q.includes(w))));
     lista.sort((a, b) => (b.hayStock - a.hayStock) || a.nombre.localeCompare(b.nombre, 'es'));
     if (!lista.length) { $('#lista').innerHTML = `<p class="vacio">No encontramos "${esc(q)}". Probá con otra palabra o escribinos por WhatsApp.</p>`; return; }
@@ -293,24 +343,28 @@ cargarCatalogo(function () {
     const zona = zonaDe(datos.modo), esEnvio = !!zona;
     const envio = zona ? zona.precio : 0;
     const sub = subtotal();
+    const FECHAS = fechasRep(), fechaSel = validarEntrega(FECHAS); // se recalcula cada vez: el corte de 24 h avanza con la hora
     abrir(`<div class="hoja-cab"><h3>Tu pedido</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       <div class="cuerpo">
         ${Object.entries(carrito).map(([id, c]) => { const p = porId[id]; return `<div class="item" data-id="${esc(id)}">
           <div class="t"><b>${esc(p.nombre)}</b><small>${pesos(importe(p, c))}${conDesc(p, c) ? ` · ${descTxt(p)}` : ''}</small></div>
           <div class="stepper"><button data-d="-1">−</button><span>${fmtCant(p, c)}</span><button data-d="1">+</button></div></div>`; }).join('')}
         <div class="opciones">
-          ${ZONAS.map((z, i) => `<button class="opcion${datos.modo === 'zona' + (i + 1) ? ' activo' : ''}" data-modo="zona${i + 1}"><b>Envío ${esc(z.nombre)} (${pesos(z.precio)})</b>${z.descripcion ? `<small>${esc(z.descripcion)}</small>` : ''}</button>`).join('')}
+          ${ZONAS.map((z, i) => `<button class="opcion${datos.modo === 'zona' + (i + 1) ? ' activo' : ''}" data-modo="zona${i + 1}"><b>Envío ${esc(z.nombre)} (${pesos(z.precio)})</b>${z.descripcion ? `<small>${esc(z.descripcion)}</small>` : ''}${hayReparto ? `<small class="rep">🚚 Entregas ${esc(repartoTxt)}</small>` : ''}</button>`).join('')}
           <button class="opcion${datos.modo === 'retiro' ? ' activo' : ''}" data-modo="retiro"><b>Retiro en ${esc(N.direccion || 'el local')} (gratis)</b>${N.horarios ? `<small>${esc(N.horarios)}</small>` : ''}</button>
         </div>
+        ${esEnvio && hayReparto ? `<div class="campo">Día de entrega<div class="elegir">${FECHAS.map((f) => `<button class="chip${datos.entregaFecha === f.iso ? ' activo' : ''}" data-fecha="${f.iso}">${esc(f.txt)}</button>`).join('')}</div>
+          <small class="nota-rep">Los pedidos con envío se toman hasta ${anticipacion} h antes de la entrega.</small></div>
+        <div class="campo">Horario de entrega<div class="elegir">${rangosRep.filter((r) => !fechaSel || fechaSel.rangos.includes(r)).map((r) => `<button class="chip${datos.entregaRango === r ? ' activo' : ''}" data-rango="${esc(r)}">De ${esc(r)}</button>`).join('')}</div></div>` : ''}
         <label class="campo">Tu nombre<input id="fNombre" value="${esc(datos.nombre)}" autocomplete="name"></label>
         ${esEnvio ? `<label class="campo">Dirección de entrega (calle, número, piso)<input id="fDir" value="${esc(datos.direccion)}" autocomplete="street-address"></label>` : ''}
         <label class="campo">Forma de pago<select id="fPago">${['Efectivo', 'Transferencia', 'Mercado Pago', 'Tarjeta (débito/crédito)'].map((o) => `<option${o === datos.pago ? ' selected' : ''}>${o}</option>`).join('')}</select></label>
-        <label class="campo">Aclaraciones (opcional)<textarea id="fNotas" rows="2">${esc(datos.notas)}</textarea></label>
         <div class="totales">
           <div><span>Productos</span><span>${pesos(sub)}</span></div>
           ${esEnvio ? `<div><span>Envío ${esc(zona.nombre)}</span><span>${pesos(envio)}</span></div>` : ''}
           <div class="g"><span>Total</span><span>${pesos(sub + envio)}</span></div>
         </div>
+        <label class="campo aclaraciones"><b>Aclaraciones</b> (opcional)<textarea id="fNotas" rows="3" placeholder="Ej.: timbre, piso, si no estás en casa, cambios de producto">${esc(datos.notas)}</textarea></label>
         ${error ? `<div class="error">${esc(error)}</div>` : ''}
         <button class="wa" id="enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Enviar pedido por WhatsApp</button>
         <p class="nota">Se abre WhatsApp con tu pedido listo para mandar. Te confirmamos por ahí el total y el horario.</p>
@@ -334,10 +388,16 @@ cargarCatalogo(function () {
       guardar(); cerrar(); refrescar();
     });
     capa.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => { leer(); datos.modo = b.dataset.modo; guardar(); verPedido(); }));
+    capa.querySelectorAll('[data-fecha]').forEach((b) => b.addEventListener('click', () => { leer(); datos.entregaFecha = b.dataset.fecha; guardar(); verPedido(); }));
+    capa.querySelectorAll('[data-rango]').forEach((b) => b.addEventListener('click', () => { leer(); datos.entregaRango = b.dataset.rango; guardar(); verPedido(); }));
     $('#enviar', capa).addEventListener('click', () => {
       leer();
       if (!datos.nombre.trim()) return verPedido('Poné tu nombre así sabemos de quién es el pedido.');
       if (esEnvio && !datos.direccion.trim()) return verPedido('Poné la dirección de entrega.');
+      // Se vuelve a controlar al enviar: pudo pasar el corte de las 24 h con la hoja abierta.
+      const fecha = validarEntrega(fechasRep()); guardar();
+      if (esEnvio && hayReparto && !fecha) return verPedido('Elegí el día de entrega.');
+      if (esEnvio && hayReparto && !datos.entregaRango) return verPedido('Elegí el horario de entrega.');
       const lineas = Object.entries(carrito).map(([id, c]) => { const p = porId[id]; return `• ${fmtCant(p, c)}${esKg(p) ? '' : ' x'} ${p.nombre} — ${pesos(importe(p, c))}${conDesc(p, c) ? ` (${descTxt(p)})` : ''}`; });
       const txt = [`Hola Casiano! Quiero hacer este pedido:`, '', ...lineas, '',
         `Productos: ${pesos(sub)}`,
@@ -345,6 +405,7 @@ cargarCatalogo(function () {
         `*Total: ${pesos(sub + envio)}*`, '',
         `Nombre: ${datos.nombre.trim()}`,
         esEnvio ? `Dirección: ${datos.direccion.trim()}` : null,
+        esEnvio && hayReparto ? `Entrega: ${fecha.txt}, de ${datos.entregaRango}` : null,
         `Pago: ${datos.pago}`,
         datos.notas.trim() ? `Aclaraciones: ${datos.notas.trim()}` : null].filter((l) => l !== null).join('\n');
       window.open(`https://wa.me/${N.whatsapp}?text=${encodeURIComponent(txt)}`, '_blank');
@@ -358,7 +419,7 @@ cargarCatalogo(function () {
         <p><b style="color:var(--tinta)">Dirección</b><br>${esc(N.direccion)}, ${esc(N.ciudad)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${N.direccion}, ${N.ciudad}, Santa Fe`)}" target="_blank" rel="noopener">Ver en el mapa</a></p>
         <p><b style="color:var(--tinta)">WhatsApp</b><br><a href="https://wa.me/${N.whatsapp}" target="_blank" rel="noopener">Escribinos</a></p>
         <p><b style="color:var(--tinta)">Horarios</b><br>${esc(N.horarios || 'A confirmar')}</p>
-        <p><b style="color:var(--tinta)">Envíos y retiro</b><br>${ZONAS.map((z) => `🛵 Envío ${esc(z.nombre)}: ${pesos(z.precio)}${z.descripcion ? `, ${esc(minus(z.descripcion))}` : ''}<br>`).join('')}🏪 Retiro gratis en ${esc(N.direccion || 'el local')}</p>
+        <p><b style="color:var(--tinta)">Envíos y retiro</b><br>${ZONAS.length && hayReparto ? `🚚 Repartimos ${esc(repartoTxt)}<br>` : ''}${ZONAS.map((z) => `🛵 Envío ${esc(z.nombre)}: ${pesos(z.precio)}${z.descripcion ? `, ${esc(minus(z.descripcion))}` : ''}<br>`).join('')}🏪 Retiro gratis en ${esc(N.direccion || 'el local')}</p>
       </div>`);
   }
 
@@ -370,10 +431,12 @@ cargarCatalogo(function () {
   $('#verPedido').addEventListener('click', () => verPedido());
   $('#btnInfo').addEventListener('click', verContacto);
 
+  // Tarjeta de información de arriba: completa, solo en el inicio (se oculta al buscar o al elegir una categoría).
   $('#aviso').innerHTML = [
-    ...ZONAS.map((z) => `🛵 <b>Envío ${esc(z.nombre)}: ${pesos(z.precio)}</b>${z.descripcion ? `, ${esc(minus(z.descripcion))}` : ''}`),
+    ZONAS.length && hayReparto ? `🚚 <b>Envíos ${esc(repartoTxt)}</b>` : '',
+    ...ZONAS.map((z) => `🛵 <b>${esc(z.nombre)}: ${pesos(z.precio)}</b>${z.descripcion ? `, ${esc(minus(z.descripcion))}` : ''}`),
     `🏪 <b>Retiro gratis</b> en ${esc(N.direccion || 'el local')}`,
-    N.horarios ? `🕘 <b>Horarios:</b> ${esc(N.horarios)}` : ''
+    N.horarios ? `🕘 <b>Horarios del local:</b> ${esc(N.horarios)}` : ''
   ].filter(Boolean).map((l) => `<div>${l}</div>`).join('');
   if (C.actualizado) $('#pie').textContent = `Precios actualizados el ${C.actualizado}. Pueden variar; te confirmamos el total por WhatsApp.`;
   if (!prods.length) $('#lista').innerHTML = '<p class="vacio">Estamos cargando los productos. Volvé en un rato o escribinos por WhatsApp.</p>';
