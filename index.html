@@ -140,6 +140,7 @@
   .agregar.receta small { font-weight: 500; font-size: 13px; opacity: .9; }
   .version { border-top: 1px solid var(--borde); margin-top: 10px; padding-top: 6px; }
   .version .agregar.receta { margin-top: 12px; }
+  .ver-foto { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; margin: 6px 0 8px; }
   .info-ok { background: #eef5f0; border: 1px solid #bcd9c7; color: var(--verde); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 6px; line-height: 1.4; }
 </style>
 </head>
@@ -166,7 +167,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = 'a99bebb6';
+const VERSION_DISENO = '65c199c1';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -456,19 +457,17 @@ cargarCatalogo(function () {
     const VERS = r.versiones || [];
     const filas = (lista) => lista.map((i) => {
       if (i.grupo) return `<div class="ing-grupo">${esc(i.grupo)}</div>`;
-      const p = i.id && porId[i.id];
-      if (!p) return `<div class="ing casa"><span>${esc(i.texto)}</span></div>`;
-      const c = acomodar(p, i.cant);
-      return `<div class="ing${p.hayStock ? '' : ' agotado'}"><span>${esc(i.texto)}<small>${esc(p.nombre)}${esKg(p) ? ` · ${fmtCant(p, c)}` : ''}</small></span>
-        <span class="pr">${p.hayStock ? pesos(importe(p, c)) : 'Sin stock por ahora'}</span></div>`;
+      return `<div class="ing"><span>${esc(i.texto)}</span></div>`; // sin precios: lo que se carga se ve en el pedido
     }).join('');
+    const listaY = (a) => a.length > 1 ? `${a.slice(0, -1).join(', ')} y ${a[a.length - 1]}` : a.join('');
+    const vendidos = (lista) => [...new Set(lista.filter((i) => i.id && porId[i.id]).map((i) => i.corto || porId[i.id].nombre))];
     const armar = (ver) => {
       const todos = [...r.ingredientes, ...(ver ? ver.ingredientes : [])];
       const venta = todos.filter((i) => i.id && porId[i.id]);
       const disp = venta.filter(ingDisp);
       return { todos, venta, disp, total: disp.reduce((a, i) => a + importe(porId[i.id], acomodar(porId[i.id], i.cant)), 0) };
     };
-    const boton = (k, ver) => { const a = armar(ver); return a.disp.length ? `<button class="agregar receta" data-agregar="${k}"><span>🛒 Agregar receta al carrito · ${pesos(a.total)}</span>
+    const boton = (k, ver) => { const a = armar(ver); return a.disp.length ? `<button class="agregar receta" data-agregar="${k}"><span>🛒 Agregar receta al carrito</span>
       <small>(antes de pagar podés sacar los ingredientes que no necesites)</small></button>` : ''; };
     abrir(`<div class="hoja-cab"><h3>${esc(r.titulo)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       ${r.foto ? `<div class="det-foto"><img src="${esc(r.foto)}" alt=""></div>` : `<div class="det-foto" style="aspect-ratio:3/1">${esc(r.emoji)}</div>`}
@@ -480,12 +479,14 @@ cargarCatalogo(function () {
         <h4>Preparación</h4>
         ${r.nota ? `<p>${esc(r.nota)}</p>` : ''}
         <ol class="pasos">${r.pasos.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-        ${VERS.length ? `<h4>${VERS.length > 1 ? `${VERS.length} formas de servirlos` : 'Para servirlos'}</h4>` + VERS.map((ver, k) => `<div class="version" id="version-${k}">
+        ${VERS.length ? `<h4>${VERS.length > 1 ? `${VERS.length} formas de servirlos` : 'Para servirlos'}</h4>`
+          + (vendidos(r.ingredientes).length ? `<p>Cada botón carga ${esc(listaY(vendidos(r.ingredientes)))}, más lo que lleva esa forma de servirlos.</p>` : '') + VERS.map((ver, k) => `<div class="version" id="version-${k}">
           <div class="ing-grupo">${k + 1}. ${esc(ver.nombre)}</div>
+          ${ver.foto ? `<img class="ver-foto" src="${esc(ver.foto)}" alt="" loading="lazy">` : ''}
           ${filas(ver.ingredientes)}
           ${ver.paso ? `<p>${esc(ver.paso)}</p>` : ''}${ver.proteina ? `<p><small>💪 ${esc(ver.proteina)}</small></p>` : ''}
           ${boton(k, ver)}</div>`).join('') : boton(-1, null)}
-        <p class="nota">Lo que figura sin precio no lo vendemos: al agregar la receta te avisamos qué te falta comprar aparte.</p>
+        <p class="nota">Al agregar la receta te avisamos qué te falta comprar aparte.</p>
       </div>`);
     if (v >= 0 && v < VERS.length) { const el = $('#version-' + v, capa); if (el) el.scrollIntoView(); }
     capa.querySelectorAll('[data-agregar]').forEach((b) => b.addEventListener('click', () => {
