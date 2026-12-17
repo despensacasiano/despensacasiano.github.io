@@ -141,6 +141,7 @@
   .version { border-top: 1px solid var(--borde); margin-top: 10px; padding-top: 6px; }
   .version .agregar.receta { margin-top: 12px; }
   .ver-foto { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; margin: 6px 0 8px; }
+  .seguir { display: block; width: 100%; margin: 12px 0 4px; padding: 13px; border: 2px solid var(--verde); border-radius: 12px; background: #fff; color: var(--verde); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
   .info-ok { background: #eef5f0; border: 1px solid #bcd9c7; color: var(--verde); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 6px; line-height: 1.4; }
 </style>
 </head>
@@ -167,7 +168,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = '65c199c1';
+const VERSION_DISENO = 'f887001c';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -376,6 +377,7 @@ cargarCatalogo(function () {
         ${Object.entries(carrito).map(([id, c]) => { const p = porId[id]; return `<div class="item" data-id="${esc(id)}">
           <div class="t"><b>${esc(p.nombre)}</b><small>${pesos(importe(p, c))}${conDesc(p, c) ? ` · ${descTxt(p)}` : ''}</small></div>
           <div class="stepper"><button data-d="-1">−</button><span>${fmtCant(p, c)}</span><button data-d="1">+</button></div></div>`; }).join('')}
+        <button class="seguir" id="seguir">← Seguir comprando</button>
         <div class="opciones">
           ${ZONAS.map((z, i) => `<button class="opcion${datos.modo === 'zona' + (i + 1) ? ' activo' : ''}" data-modo="zona${i + 1}"><b>Envío ${esc(z.nombre)} (${pesos(z.precio)})</b>${z.descripcion ? `<small>${esc(z.descripcion)}</small>` : ''}${hayReparto ? `<small class="rep">🚚 Entregas ${esc(repartoTxt)}</small>` : ''}</button>`).join('')}
           <button class="opcion${datos.modo === 'retiro' ? ' activo' : ''}" data-modo="retiro"><b>Retiro en ${esc(N.direccion || 'el local')} (gratis)</b>${N.horarios ? `<small>${esc(N.horarios)}</small>` : ''}</button>
@@ -398,6 +400,7 @@ cargarCatalogo(function () {
         <button class="agregar" id="vaciar" style="background:#f1ede6;color:#a33;justify-content:center;margin-top:8px">Vaciar pedido</button>
       </div>`);
     const leer = () => { datos.nombre = $('#fNombre', capa).value; const d = $('#fDir', capa); if (d) datos.direccion = d.value; datos.pago = $('#fPago', capa).value; datos.notas = $('#fNotas', capa).value; guardar(); };
+    $('#seguir', capa).addEventListener('click', () => { leer(); cerrar(); }); // vuelve a la tienda con el pedido guardado
     capa.querySelectorAll('.item .stepper').forEach((s) => s.addEventListener('click', (e) => {
       const b = e.target.closest('[data-d]'); if (!b) return;
       leer();
