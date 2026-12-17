@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Casiano · Despensa natural en Rosario · Pedidos</title>
-<meta name="description" content="Hacé tu pedido a Casiano, despensa natural en Italia 2076, Rosario. Abrimos de lunes a viernes de 9 a 13 y de 16 a 20, y los sábados de 10 a 13. Envíos a domicilio miércoles y jueves de 16 a 19, desde $2500, o retiro gratis en el local.">
+<meta name="description" content="Hacé tu pedido a Casiano, despensa natural en Italia 2076, Rosario. Abrimos de lunes a viernes de 9:30 a 13:30 y de 16 a 20:30, y los sábados de 9:30 a 13:30. Envíos a domicilio miércoles y jueves de 15:30 a 19, desde $2500, o retiro gratis en el local.">
 <meta name="theme-color" content="#2f5d46">
 <script type="application/ld+json">
 {
@@ -22,9 +22,9 @@
     "addressCountry": "AR"
   },
   "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "13:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "16:00", "closes": "20:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "13:00" }
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:30", "closes": "13:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "16:00", "closes": "20:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:30", "closes": "13:30" }
   ]
 }
 </script>
@@ -118,6 +118,29 @@
   .error { color: #a33; font-size: 13px; margin-top: 8px; }
   .pie { text-align: center; color: var(--gris); font-size: 12px; padding: 10px 16px 0; }
   .contacto a { color: var(--verde); font-weight: 600; }
+  /* Recetas */
+  .recetas { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+  .recetas::-webkit-scrollbar { display: none; }
+  .rec { flex: none; width: 260px; display: flex; gap: 10px; align-items: center; background: #fff; border: 0; border-radius: 14px; padding: 10px; box-shadow: var(--sombra); text-align: left; color: inherit; }
+  .rec .foto { width: 64px; height: 64px; font-size: 30px; }
+  .rec b { display: block; font-size: 14px; line-height: 1.25; }
+  .rec small { display: block; color: var(--verde); font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .rec-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  .rec-meta span { background: #f1ede6; border-radius: 8px; padding: 4px 9px; font-size: 13px; color: var(--tinta); }
+  .cuerpo h4 { margin: 18px 0 6px; font-size: 16px; }
+  .ing { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borde); font-size: 15px; }
+  .ing small { display: block; color: var(--gris); font-size: 12px; margin-top: 2px; }
+  .ing .pr { flex: none; font-weight: 600; font-size: 14px; text-align: right; }
+  .ing.casa { color: var(--gris); }
+  .ing.agotado .pr { color: #a33; font-weight: 500; font-size: 12px; }
+  .ing-grupo { font-size: 13px; font-weight: 700; color: var(--verde); text-transform: uppercase; letter-spacing: .4px; margin: 14px 0 0; }
+  ol.pasos { padding-left: 20px; margin: 6px 0; }
+  ol.pasos li { margin: 8px 0; line-height: 1.45; }
+  .agregar.receta { flex-direction: column; align-items: center; gap: 3px; margin-top: 20px; }
+  .agregar.receta small { font-weight: 500; font-size: 13px; opacity: .9; }
+  .version { border-top: 1px solid var(--borde); margin-top: 10px; padding-top: 6px; }
+  .version .agregar.receta { margin-top: 12px; }
+  .info-ok { background: #eef5f0; border: 1px solid #bcd9c7; color: var(--verde); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 6px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -134,6 +157,7 @@
 <nav class="chips"><div class="chips-in" id="chips"></div></nav>
 <main>
   <div class="aviso" id="aviso"></div>
+  <div id="zonaRecetas"></div>
   <div id="lista"></div>
   <p class="pie" id="pie"></p>
 </main>
@@ -142,7 +166,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = 'dd8d8a3f';
+const VERSION_DISENO = 'a99bebb6';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -151,7 +175,7 @@ function revisarDiseno(C) {
     if (sessionStorage.getItem('casiano-diseno') === C.diseno) return false;
     sessionStorage.setItem('casiano-diseno', C.diseno);
   } catch (e) { /* sin almacenamiento: se recarga igual, una vez por visita */ }
-  location.replace(location.pathname + '?v=' + encodeURIComponent(C.diseno));
+  location.replace(location.pathname + '?v=' + encodeURIComponent(C.diseno) + location.hash); // conserva el enlace a una receta
   return true;
 }
 // El catálogo se pide siempre fresco (sin memoria del navegador), para ver el stock al día.
@@ -177,12 +201,12 @@ cargarCatalogo(function () {
   // Reparto de los envíos: días de la semana y rangos de una hora (se cargan en Configuración del programa).
   const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
   const NOMBRE_DIA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-  const REPARTO = Object.assign({ dias: ['Miércoles', 'Jueves'], rangos: ['16 a 17', '17 a 18', '18 a 19'] }, N.reparto || {});
+  const REPARTO = Object.assign({ dias: ['Miércoles', 'Jueves'], rangos: ['15:30 a 16:30', '16:30 a 17:30', '17:30 a 19'] }, N.reparto || {});
   const numDia = (d) => { const k = sinAcento(d).trim(); const i = DIAS_SEM.indexOf(k); return i >= 0 ? i : DIAS_SEM.indexOf(k.replace(/s$/, '')); }; // "sábados" = "sábado"
   const diasRep = [...new Set((REPARTO.dias || []).map(numDia).filter((i) => i >= 0))];
   const rangosRep = (REPARTO.rangos || []).map((r) => String(r).trim()).filter(Boolean);
   const hayReparto = diasRep.length > 0 && rangosRep.length > 0;
-  // Ventana completa de reparto: del comienzo del primer rango al final del último ("16 a 19").
+  // Ventana completa de reparto: del comienzo del primer rango al final del último ("15:30 a 19").
   const numsRangos = rangosRep.map((r) => (r.match(/\d+(?:[:.]\d+)?/g) || []));
   const ventana = numsRangos.length && numsRangos[0].length && numsRangos[numsRangos.length - 1].length > 1
     ? `de ${numsRangos[0][0]} a ${numsRangos[numsRangos.length - 1][1]}` : rangosRep.join(', ');
@@ -282,6 +306,7 @@ cargarCatalogo(function () {
   function pintarLista() {
     const t = sinAcento(q.trim());
     $('#aviso').hidden = !!t || cat !== 'Todo'; // la info de envíos y horarios solo en el inicio
+    $('#zonaRecetas').hidden = !!t || cat !== 'Todo' || !RECETAS.length;
     let lista = prods.filter((p) => (cat === 'Todo' || p.cat === cat) && (!t || t.split(/\s+/).every((w) => p._q.includes(w))));
     lista.sort((a, b) => (b.hayStock - a.hayStock) || a.nombre.localeCompare(b.nombre, 'es'));
     if (!lista.length) { $('#lista').innerHTML = `<p class="vacio">No encontramos "${esc(q)}". Probá con otra palabra o escribinos por WhatsApp.</p>`; return; }
@@ -306,7 +331,7 @@ cargarCatalogo(function () {
     if (scroll) $('.hoja', capa).scrollTop = scroll;
     document.body.style.overflow = 'hidden';
   }
-  function cerrar() { capa.innerHTML = ''; document.body.style.overflow = ''; }
+  function cerrar() { capa.innerHTML = ''; document.body.style.overflow = ''; if (/^#receta\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
   capa.addEventListener('click', (e) => { if (e.target.classList.contains('velo') || e.target.closest('.cerrar')) cerrar(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
 
@@ -339,13 +364,14 @@ cargarCatalogo(function () {
     pintar();
   }
 
-  function verPedido(error = '') {
+  function verPedido(error = '', info = '') {
     const zona = zonaDe(datos.modo), esEnvio = !!zona;
     const envio = zona ? zona.precio : 0;
     const sub = subtotal();
     const FECHAS = fechasRep(), fechaSel = validarEntrega(FECHAS); // se recalcula cada vez: el corte de 24 h avanza con la hora
     abrir(`<div class="hoja-cab"><h3>Tu pedido</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       <div class="cuerpo">
+        ${info ? `<div class="info-ok">${info}</div>` : ''}
         ${Object.entries(carrito).map(([id, c]) => { const p = porId[id]; return `<div class="item" data-id="${esc(id)}">
           <div class="t"><b>${esc(p.nombre)}</b><small>${pesos(importe(p, c))}${conDesc(p, c) ? ` · ${descTxt(p)}` : ''}</small></div>
           <div class="stepper"><button data-d="-1">−</button><span>${fmtCant(p, c)}</span><button data-d="1">+</button></div></div>`; }).join('')}
@@ -413,6 +439,72 @@ cargarCatalogo(function () {
     });
   }
 
+  // Recetas: se ven en una hoja, y al final un botón agrega al carrito todos los ingredientes que vendemos.
+  // Si un producto ya estaba en el pedido se deja la cantidad mayor (no se duplica). Los agotados se saltean.
+  const RECETAS = (C.recetas || []).filter((r) => r && r.slug);
+  const recetaDe = (slug) => RECETAS.find((r) => r.slug === slug);
+  const ingDisp = (i) => i.id && porId[i.id] && porId[i.id].hayStock;
+  function pintarRecetas() {
+    $('#zonaRecetas').innerHTML = RECETAS.length ? `<h2 class="seccion">Recetas e ideas</h2><div class="recetas">${RECETAS.map((r) => `<button class="rec" data-receta="${esc(r.slug)}">
+      <div class="foto">${r.foto ? `<img src="${esc(r.foto)}" alt="" loading="lazy">` : esc(r.emoji)}</div>
+      <div><b>${esc(r.titulo)}</b><small>🛒 Ingredientes al carrito con un toque</small></div></button>`).join('')}</div>` : '';
+  }
+  // Una receta puede tener "versiones" (formas de terminarla): se muestran todas, cada una con su botón,
+  // y cada botón agrega la base + esa versión. Sin versiones, un solo botón.
+  function verReceta(slug, v = -1) {
+    const r = recetaDe(slug); if (!r) return false;
+    const VERS = r.versiones || [];
+    const filas = (lista) => lista.map((i) => {
+      if (i.grupo) return `<div class="ing-grupo">${esc(i.grupo)}</div>`;
+      const p = i.id && porId[i.id];
+      if (!p) return `<div class="ing casa"><span>${esc(i.texto)}</span></div>`;
+      const c = acomodar(p, i.cant);
+      return `<div class="ing${p.hayStock ? '' : ' agotado'}"><span>${esc(i.texto)}<small>${esc(p.nombre)}${esKg(p) ? ` · ${fmtCant(p, c)}` : ''}</small></span>
+        <span class="pr">${p.hayStock ? pesos(importe(p, c)) : 'Sin stock por ahora'}</span></div>`;
+    }).join('');
+    const armar = (ver) => {
+      const todos = [...r.ingredientes, ...(ver ? ver.ingredientes : [])];
+      const venta = todos.filter((i) => i.id && porId[i.id]);
+      const disp = venta.filter(ingDisp);
+      return { todos, venta, disp, total: disp.reduce((a, i) => a + importe(porId[i.id], acomodar(porId[i.id], i.cant)), 0) };
+    };
+    const boton = (k, ver) => { const a = armar(ver); return a.disp.length ? `<button class="agregar receta" data-agregar="${k}"><span>🛒 Agregar receta al carrito · ${pesos(a.total)}</span>
+      <small>(antes de pagar podés sacar los ingredientes que no necesites)</small></button>` : ''; };
+    abrir(`<div class="hoja-cab"><h3>${esc(r.titulo)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+      ${r.foto ? `<div class="det-foto"><img src="${esc(r.foto)}" alt=""></div>` : `<div class="det-foto" style="aspect-ratio:3/1">${esc(r.emoji)}</div>`}
+      <div class="cuerpo">
+        ${r.bajada ? `<p>${esc(r.bajada)}</p>` : ''}
+        <div class="rec-meta">${r.porciones ? `<span>🍽️ ${esc(r.porciones)}</span>` : ''}${r.tiempo ? `<span>⏱️ ${esc(r.tiempo)}</span>` : ''}${r.proteina ? `<span>💪 ${esc(r.proteina)}</span>` : ''}</div>
+        <h4>Ingredientes</h4>
+        ${filas(r.ingredientes)}
+        <h4>Preparación</h4>
+        ${r.nota ? `<p>${esc(r.nota)}</p>` : ''}
+        <ol class="pasos">${r.pasos.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+        ${VERS.length ? `<h4>${VERS.length > 1 ? `${VERS.length} formas de servirlos` : 'Para servirlos'}</h4>` + VERS.map((ver, k) => `<div class="version" id="version-${k}">
+          <div class="ing-grupo">${k + 1}. ${esc(ver.nombre)}</div>
+          ${filas(ver.ingredientes)}
+          ${ver.paso ? `<p>${esc(ver.paso)}</p>` : ''}${ver.proteina ? `<p><small>💪 ${esc(ver.proteina)}</small></p>` : ''}
+          ${boton(k, ver)}</div>`).join('') : boton(-1, null)}
+        <p class="nota">Lo que figura sin precio no lo vendemos: al agregar la receta te avisamos qué te falta comprar aparte.</p>
+      </div>`);
+    if (v >= 0 && v < VERS.length) { const el = $('#version-' + v, capa); if (el) el.scrollIntoView(); }
+    capa.querySelectorAll('[data-agregar]').forEach((b) => b.addEventListener('click', () => {
+      const k = Number(b.dataset.agregar), ver = k >= 0 ? VERS[k] : null, { todos, venta, disp } = armar(ver);
+      disp.forEach((i) => { const p = porId[i.id]; carrito[i.id] = Math.max(carrito[i.id] || 0, acomodar(p, i.cant)); });
+      guardar(); refrescar(); cerrar(); // el pedido se abre desde arriba, con el aviso y los ingredientes a la vista
+      const aparte = [...new Set(todos.filter((i) => !i.grupo && !(i.id && porId[i.id])).map((i) => i.corto || i.texto))];
+      const sin = [...new Set(venta.filter((i) => !ingDisp(i)).map((i) => porId[i.id].nombre))];
+      verPedido('', `✓ Agregamos los ingredientes de <b>${esc(r.titulo)}${ver ? ` con ${esc(ver.nombre.charAt(0).toLowerCase() + ver.nombre.slice(1))}` : ''}</b>. Si ya tenés alguno en casa, sacalo con el botón −.`
+        + (sin.length ? `<br><span style="color:#a33">Sin stock por ahora: ${esc(sin.join(', '))}.</span>` : '')
+        + (aparte.length ? `<br>🛍️ <b>Te falta comprar aparte:</b> ${esc(aparte.join(', '))}.` : ''));
+    }));
+    return true;
+  }
+  $('#zonaRecetas').addEventListener('click', (e) => { const b = e.target.closest('[data-receta]'); if (b) { history.replaceState(null, '', '#receta/' + b.dataset.receta); verReceta(b.dataset.receta); } });
+  // Enlace directo a una receta (casiano.com.ar/#receta/pancakes, /#receta/pancakes/2 para la 2.ª versión, o la página corta /receta/pancakes).
+  const abrirDesdeEnlace = () => { const m = /^#receta\/([\w-]+)(?:\/(\d+))?/.exec(location.hash); if (m) verReceta(m[1], m[2] ? Number(m[2]) - 1 : -1); };
+  window.addEventListener('hashchange', abrirDesdeEnlace);
+
   function verContacto() {
     abrir(`<div class="hoja-cab"><h3>${esc(N.nombre)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       <div class="cuerpo contacto">
@@ -440,7 +532,9 @@ cargarCatalogo(function () {
   ].filter(Boolean).map((l) => `<div>${l}</div>`).join('');
   if (C.actualizado) $('#pie').textContent = `Precios actualizados el ${C.actualizado}. Pueden variar; te confirmamos el total por WhatsApp.`;
   if (!prods.length) $('#lista').innerHTML = '<p class="vacio">Estamos cargando los productos. Volvé en un rato o escribinos por WhatsApp.</p>';
+  pintarRecetas();
   refrescar();
+  abrirDesdeEnlace();
 
   // Cada 2 minutos (y al volver a la pestaña) se actualizan precios y stock sin recargar la página.
   function actualizarStock() {
