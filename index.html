@@ -144,7 +144,7 @@
   .seguir { display: block; width: 100%; margin: 12px 0 4px; padding: 13px; border: 2px solid var(--verde); border-radius: 12px; background: #fff; color: var(--verde); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
   /* Promo */
   .promo { display: flex; width: 100%; align-items: center; gap: 12px; margin: 10px 0 8px; padding: 14px 16px; border: 0; border-radius: 14px; background: #a8322a; color: #fff; text-align: left; box-shadow: var(--sombra); }
-  .promo .ico { font-size: 30px; line-height: 1; }
+  .promo .ico { font-size: 40px; line-height: 1; }
   .promo .tx { flex: 1; min-width: 0; }
   .promo b { display: block; font-size: 19px; line-height: 1.2; }
   .promo small { display: block; font-size: 13px; margin-top: 3px; }
@@ -184,7 +184,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = 'd72de77b';
+const VERSION_DISENO = '847dfd1d';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -532,12 +532,12 @@ cargarCatalogo(function () {
   const promoDisp = () => promoItems().filter((i) => porId[i.id].hayStock).map((i) => ({ p: porId[i.id], c: acomodar(porId[i.id], i.cant) }));
   function pintarPromo() {
     const n = promoDisp().length;
-    $('#zonaPromo').innerHTML = n ? `<button class="promo" id="btnPromo"><span class="ico">🎁</span><span class="tx"><b>${esc(C.promo.titulo)}</b><small>${esc(C.promo.bajada)} · ${n > 1 ? `${n} productos al carrito de una` : '1 producto disponible'}</small></span><span class="fl">›</span></button>` : '';
+    $('#zonaPromo').innerHTML = n ? `<button class="promo" id="btnPromo"><span class="ico">🎄</span><span class="tx"><b>${esc(C.promo.titulo)} ✨</b><small>${esc(C.promo.bajada)} · ${n > 1 ? `${n} productos al carrito de una` : '1 producto disponible'}</small><small>(podés agregar o quitar lo que quieras del carrito)</small></span><span class="fl">›</span></button>` : '';
   }
   function verPromo() {
     const items = promoItems(); if (!items.length) return;
     const disp = promoDisp(), total = disp.reduce((a, x) => a + importe(x.p, x.c), 0);
-    abrir(`<div class="hoja-cab"><h3>🎁 ${esc(C.promo.titulo)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+    abrir(`<div class="hoja-cab"><h3>🎄 ${esc(C.promo.titulo)} ✨</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       <div class="cuerpo">
         <p>${esc(C.promo.bajada)}. Agregalos todos juntos con un toque.</p>
         ${items.map((i) => { const p = porId[i.id], c = p.hayStock ? acomodar(p, i.cant) : i.cant; return `<div class="pitem${p.hayStock ? '' : ' sin'}">
