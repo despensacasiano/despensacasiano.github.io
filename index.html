@@ -184,7 +184,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = '309e703b';
+const VERSION_DISENO = 'd72de77b';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -539,12 +539,12 @@ cargarCatalogo(function () {
     const disp = promoDisp(), total = disp.reduce((a, x) => a + importe(x.p, x.c), 0);
     abrir(`<div class="hoja-cab"><h3>🎁 ${esc(C.promo.titulo)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
       <div class="cuerpo">
-        <p>${esc(C.promo.bajada)}. Agregalos todos juntos; después, en tu pedido, podés cambiar cantidades o sacar lo que no quieras.</p>
+        <p>${esc(C.promo.bajada)}. Agregalos todos juntos con un toque.</p>
         ${items.map((i) => { const p = porId[i.id], c = p.hayStock ? acomodar(p, i.cant) : i.cant; return `<div class="pitem${p.hayStock ? '' : ' sin'}">
           <div class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : emoji(p)}</div>
           <div class="t"><b>${esc(p.nombre)}</b><small>${esKg(p) ? fmtCant(p, c) : `${c} ${c === 1 ? 'unidad' : 'unidades'}`}</small></div>
           <span class="pr">${p.hayStock ? pesos(importe(p, c)) : 'Sin stock'}</span></div>`; }).join('')}
-        ${disp.length ? `<button class="agregar" id="agregarPromo"><span>${disp.length > 1 ? `Agregar los ${disp.length} al carrito` : 'Agregar al carrito'}</span><span>${pesos(total)}</span></button>` : '<p class="error">Por ahora nos quedamos sin stock de la promo.</p>'}
+        ${disp.length ? `<button class="agregar" id="agregarPromo"><span>${disp.length > 1 ? `Agregar los ${disp.length} al carrito` : 'Agregar al carrito'}</span><span>${pesos(total)}</span></button><p class="nota" style="font-size:15px;color:var(--tinta);margin-top:12px">Después podés agregar o quitar lo que quieras del carrito.</p>` : '<p class="error">Por ahora nos quedamos sin stock de la promo.</p>'}
       </div>`);
     const b = $('#agregarPromo', capa);
     if (b) b.addEventListener('click', () => {
