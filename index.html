@@ -142,6 +142,21 @@
   .version .agregar.receta { margin-top: 12px; }
   .ver-foto { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; margin: 6px 0 8px; }
   .seguir { display: block; width: 100%; margin: 12px 0 4px; padding: 13px; border: 2px solid var(--verde); border-radius: 12px; background: #fff; color: var(--verde); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  /* Promo */
+  .promo { display: flex; width: 100%; align-items: center; gap: 12px; margin: 10px 0 8px; padding: 14px 16px; border: 0; border-radius: 14px; background: #a8322a; color: #fff; text-align: left; box-shadow: var(--sombra); }
+  .promo .ico { font-size: 30px; line-height: 1; }
+  .promo .tx { flex: 1; min-width: 0; }
+  .promo b { display: block; font-size: 19px; line-height: 1.2; }
+  .promo small { display: block; font-size: 13px; margin-top: 3px; }
+  .promo .fl { font-size: 24px; }
+  .pitem { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+  .pitem .foto { width: 60px; height: 60px; font-size: 28px; }
+  .pitem .t { flex: 1; min-width: 0; }
+  .pitem .t b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; }
+  .pitem .t small { color: var(--gris); font-size: 13px; }
+  .pitem .pr { flex: none; font-weight: 700; }
+  .pitem.sin .foto, .pitem.sin .t b { opacity: .5; }
+  .pitem.sin .pr { color: #a33; font-size: 13px; font-weight: 600; }
   .info-ok { background: #eef5f0; border: 1px solid #bcd9c7; color: var(--verde); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 6px; line-height: 1.4; }
 </style>
 </head>
@@ -158,6 +173,7 @@
 </header>
 <nav class="chips"><div class="chips-in" id="chips"></div></nav>
 <main>
+  <div id="zonaPromo"></div>
   <div class="aviso" id="aviso"></div>
   <div id="zonaRecetas"></div>
   <div id="lista"></div>
@@ -168,7 +184,7 @@
 
 <script>
 // Versión del diseño de esta página (la pone el programa al publicar).
-const VERSION_DISENO = 'f887001c';
+const VERSION_DISENO = '309e703b';
 // Si el navegador tiene guardada una página vieja, el catálogo (que nunca se cachea) avisa que hay
 // una nueva y se recarga sola con la versión en la dirección, para saltear la copia guardada.
 function revisarDiseno(C) {
@@ -308,6 +324,7 @@ cargarCatalogo(function () {
   function pintarLista() {
     const t = sinAcento(q.trim());
     $('#aviso').hidden = !!t || cat !== 'Todo'; // la info de envíos y horarios solo en el inicio
+    $('#zonaPromo').hidden = !!t || cat !== 'Todo';
     $('#zonaRecetas').hidden = !!t || cat !== 'Todo' || !RECETAS.length;
     let lista = prods.filter((p) => (cat === 'Todo' || p.cat === cat) && (!t || t.split(/\s+/).every((w) => p._q.includes(w))));
     lista.sort((a, b) => (b.hayStock - a.hayStock) || a.nombre.localeCompare(b.nombre, 'es'));
@@ -333,7 +350,7 @@ cargarCatalogo(function () {
     if (scroll) $('.hoja', capa).scrollTop = scroll;
     document.body.style.overflow = 'hidden';
   }
-  function cerrar() { capa.innerHTML = ''; document.body.style.overflow = ''; if (/^#receta\//.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+  function cerrar() { capa.innerHTML = ''; document.body.style.overflow = ''; if (/^#(receta\/|promo$)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
   capa.addEventListener('click', (e) => { if (e.target.classList.contains('velo') || e.target.closest('.cerrar')) cerrar(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
 
@@ -506,8 +523,41 @@ cargarCatalogo(function () {
   }
   $('#zonaRecetas').addEventListener('click', (e) => { const b = e.target.closest('[data-receta]'); if (b) { history.replaceState(null, '', '#receta/' + b.dataset.receta); verReceta(b.dataset.receta); } });
   // Enlace directo a una receta (casiano.com.ar/#receta/pancakes, /#receta/pancakes/2 para la 2.ª versión, o la página corta /receta/pancakes).
-  const abrirDesdeEnlace = () => { const m = /^#receta\/([\w-]+)(?:\/(\d+))?/.exec(location.hash); if (m) verReceta(m[1], m[2] ? Number(m[2]) - 1 : -1); };
+  const abrirDesdeEnlace = () => { if (location.hash === '#promo') return verPromo(); const m = /^#receta\/([\w-]+)(?:\/(\d+))?/.exec(location.hash); if (m) verReceta(m[1], m[2] ? Number(m[2]) - 1 : -1); };
   window.addEventListener('hashchange', abrirDesdeEnlace);
+
+  // Promo: botón arriba de todo. Abre una hoja con los productos y un botón que los agrega todos juntos.
+  // Se oculta sola al pasar la fecha de fin. Los agotados se muestran, pero no se agregan ni se suman.
+  const promoItems = () => { const P = C.promo; return P && Date.now() < P.hasta ? P.items.filter((i) => porId[i.id]) : []; };
+  const promoDisp = () => promoItems().filter((i) => porId[i.id].hayStock).map((i) => ({ p: porId[i.id], c: acomodar(porId[i.id], i.cant) }));
+  function pintarPromo() {
+    const n = promoDisp().length;
+    $('#zonaPromo').innerHTML = n ? `<button class="promo" id="btnPromo"><span class="ico">🎁</span><span class="tx"><b>${esc(C.promo.titulo)}</b><small>${esc(C.promo.bajada)} · ${n > 1 ? `${n} productos al carrito de una` : '1 producto disponible'}</small></span><span class="fl">›</span></button>` : '';
+  }
+  function verPromo() {
+    const items = promoItems(); if (!items.length) return;
+    const disp = promoDisp(), total = disp.reduce((a, x) => a + importe(x.p, x.c), 0);
+    abrir(`<div class="hoja-cab"><h3>🎁 ${esc(C.promo.titulo)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
+      <div class="cuerpo">
+        <p>${esc(C.promo.bajada)}. Agregalos todos juntos; después, en tu pedido, podés cambiar cantidades o sacar lo que no quieras.</p>
+        ${items.map((i) => { const p = porId[i.id], c = p.hayStock ? acomodar(p, i.cant) : i.cant; return `<div class="pitem${p.hayStock ? '' : ' sin'}">
+          <div class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : emoji(p)}</div>
+          <div class="t"><b>${esc(p.nombre)}</b><small>${esKg(p) ? fmtCant(p, c) : `${c} ${c === 1 ? 'unidad' : 'unidades'}`}</small></div>
+          <span class="pr">${p.hayStock ? pesos(importe(p, c)) : 'Sin stock'}</span></div>`; }).join('')}
+        ${disp.length ? `<button class="agregar" id="agregarPromo"><span>${disp.length > 1 ? `Agregar los ${disp.length} al carrito` : 'Agregar al carrito'}</span><span>${pesos(total)}</span></button>` : '<p class="error">Por ahora nos quedamos sin stock de la promo.</p>'}
+      </div>`);
+    const b = $('#agregarPromo', capa);
+    if (b) b.addEventListener('click', () => {
+      const lista = promoDisp(); // se recalcula: el stock pudo cambiar con la hoja abierta
+      if (!lista.length) return verPromo();
+      // Lo que ya estaba en el pedido queda con la cantidad mayor (tocar dos veces no duplica).
+      lista.forEach(({ p, c }) => { carrito[p.id] = Math.max(carrito[p.id] || 0, c); });
+      const sin = promoItems().filter((i) => !porId[i.id].hayStock).map((i) => porId[i.id].nombre);
+      guardar(); refrescar(); cerrar();
+      verPedido('', `✓ Agregamos la <b>${esc(C.promo.titulo)}</b> a tu pedido.` + (sin.length ? `<br><span style="color:#a33">Sin stock por ahora: ${esc(sin.join(', '))}.</span>` : ''));
+    });
+  }
+  $('#zonaPromo').addEventListener('click', (e) => { if (e.target.closest('#btnPromo')) verPromo(); });
 
   function verContacto() {
     abrir(`<div class="hoja-cab"><h3>${esc(N.nombre)}</h3><button class="cerrar" aria-label="Cerrar">✕</button></div>
@@ -536,6 +586,7 @@ cargarCatalogo(function () {
   ].filter(Boolean).map((l) => `<div>${l}</div>`).join('');
   if (C.actualizado) $('#pie').textContent = `Precios actualizados el ${C.actualizado}. Pueden variar; te confirmamos el total por WhatsApp.`;
   if (!prods.length) $('#lista').innerHTML = '<p class="vacio">Estamos cargando los productos. Volvé en un rato o escribinos por WhatsApp.</p>';
+  pintarPromo();
   pintarRecetas();
   refrescar();
   abrirDesdeEnlace();
@@ -550,6 +601,7 @@ cargarCatalogo(function () {
         const p = porId[np.id]; if (!p) return;
         if (p.hayStock !== np.hayStock || p.max !== np.max || p.precio !== np.precio || p.paso !== np.paso || JSON.stringify(p.desc) !== JSON.stringify(np.desc)) { cambiados.push(p.id); Object.assign(p, { hayStock: np.hayStock, max: np.max, precio: np.precio, paso: np.paso, desc: np.desc }); }
       });
+      pintarPromo(); // también la saca al pasar la fecha de fin
       if (!cambiados.length) return;
       Object.keys(carrito).forEach((id) => { const p = porId[id]; if (!p.hayStock) delete carrito[id]; else carrito[id] = acomodar(p, carrito[id]); });
       guardar();
